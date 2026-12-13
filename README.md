@@ -1,95 +1,95 @@
-# Lucy & Yak — استخراج بيانات المنتجات
+# Lucy & Yak Product Data Extractor
 
-## المشكلة والحل
+## The problem and the solution
 
-يحتاج فريق العميل إلى بيانات منتجات المتجر بصيغة منظمة تسهّل مراجعتها وتحليلها وإعادة استخدامها. جمعها يدويًا يستغرق وقتًا، كما أن الاعتماد على صفحات HTML يجعل الاستخراج حساسًا لتغييرات التصميم.
+The client needs product catalog data in a structured format that is easy to review, analyze, and reuse. Collecting product details manually takes time, and extracting them from storefront HTML can break when page layouts change.
 
-يوفر هذا المشروع أداة Python تقرأ كتالوج المنتجات من واجهة Shopify العامة بصيغة JSON، تنظّف حقول المنتجات والمتغيرات والصور، ثم تحفظ كل منتج كسطر JSON مستقل. يدعم التشغيل المتكرر مع منع تكرار المنتجات الموجودة، ويطبق تأخيرًا بين الطلبات وإعادة المحاولة عند أخطاء الشبكة أو حدود الطلبات.
+This Python project reads publicly available product data from the Shopify JSON endpoint, standardizes product and variant fields, and saves each product as a separate JSON line. It supports repeat runs by skipping product IDs already in the output, and uses request delays and retries for network errors and rate limits.
 
-> الأداة تقرأ البيانات العامة المتاحة من متجر Lucy & Yak. نجاح التشغيل وحجم النتائج يعتمدان على إتاحة واجهة المتجر والاتصال بالشبكة وقت التنفيذ.
+> The extractor reads publicly available data from the Lucy & Yak storefront. Results depend on the storefront endpoint and network connection being available at runtime.
 
-## التشغيل بأمر واحد على Windows
+## Run with one command on Windows
 
-بعد تثبيت Python 3.10 أو أحدث وفتح PowerShell داخل مجلد المشروع، شغّل:
+Install Python 3.10 or later, open PowerShell in the project folder, and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\run.ps1
 ```
 
-ينشئ `run.ps1` بيئة `.venv` عند الحاجة، يثبت الاعتمادية المحددة في `requirements.txt`، ثم يشغّل جلب الكتالوج. لا يحتاج العميل إلى تنفيذ خطوات إعداد منفصلة.
+The script creates a `.venv` virtual environment if needed, installs the dependency listed in `requirements.txt`, and starts the catalog extraction.
 
-## أين توجد النتائج؟
+## Output files
 
-- `data/processed/products_cleaned.jsonl` — المنتجات المنظّفة، منتج واحد في كل سطر.
-- `logs/scraper.log` — سجل التشغيل والأخطاء.
+- `data/processed/products_cleaned.jsonl` — cleaned product records, one product per line.
+- `logs/scraper.log` — run progress and error logs.
 
-التشغيل الافتراضي يضيف المنتجات الجديدة ويتجاوز المعرّفات الموجودة. لإعادة بناء الملف من البداية، شغّل يدويًا:
+By default, new products are appended and IDs already in the output file are skipped. To rebuild the output file from scratch, run:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.main --overwrite
 ```
 
-للتجربة المحدودة (صفحتان كحد أقصى):
+To limit a run to two pages:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.main --max-pages 2
 ```
 
-## لقطات توضيحية
+## Screenshots from a live run
 
-اللقطات التالية تعرض نتيجة تشغيل فعلية بتاريخ 13 ديسمبر 2026: جُلبت صفحة واحدة (حد أقصى 250 منتجًا)، وأعاد المتجر 247 منتجًا، وحُفظت السجلات في `data/processed/products_cleaned.jsonl`. لقطة البيانات تعرض مقتطفًا من سجل حقيقي في الملف الناتج.
+The screenshots below document a successful run on December 13, 2026. The extractor fetched one page (up to 250 products); the store returned 247 products, which were saved to `data/processed/products_cleaned.jsonl`. The data screenshot shows fields from an actual record in that output file.
 
-### تشغيل السكربت
+### Script output
 
-![لقطة توضيحية لأمر التشغيل ورسائل الاستخراج](docs/screenshots/run-example.svg)
+![Formatted capture of the actual scraper console output](docs/screenshots/run-example.svg)
 
-### شكل البيانات الناتجة
+### Extracted product data
 
-![لقطة توضيحية لسجل منتج بصيغة JSONL](docs/screenshots/data-example.svg)
+![Formatted capture of fields from an actual JSONL product record](docs/screenshots/data-example.svg)
 
-## محتوى سجل المنتج
+## Product record format
 
-يحتوي كل سطر JSON على حقول مثل `id`, `title`, `handle`, `product_type`, `vendor`, `tags`, التواريخ، `variants` (ومنها السعر وSKU والتوفر)، وروابط `images`.
+Each JSON line can include fields such as `id`, `title`, `handle`, `product_type`, `vendor`, `tags`, product timestamps, `variants` (including price, SKU, and availability), and image URLs.
 
-مثال توضيحي مختصر:
+Example structure:
 
 ```json
 {"id":123456789,"title":"Example Cotton Dungarees","handle":"example-cotton-dungarees","product_type":"Dresses","vendor":"Lucy & Yak","tags":["Cotton","Dungarees"],"variants":[{"id":987654321,"title":"Blue / S","price":"55.00","compare_at_price":null,"sku":"EX-BLU-S","available":true}],"images":["https://cdn.example.com/product.jpg"]}
 ```
 
-## خيارات إضافية
+## Additional commands
 
 ```powershell
-# الخيارات المتاحة
+# Show all command-line options
 .\.venv\Scripts\python.exe -m src.main --help
 
-# اختيار ملف إخراج آخر
+# Write to a different output file
 .\.venv\Scripts\python.exe -m src.main --output data/processed/client_export.jsonl
 
-# جلب منتج واحد بواسطة handle
+# Fetch one product by its handle
 .\.venv\Scripts\python.exe -m src.scraper --handle yolanda-bed-set-in-red-gingham
 ```
 
-## بنية المشروع
+## Project structure
 
 ```text
-config/                 إعدادات المتجر والمهل ومسارات الملفات
-src/main.py             جلب الكتالوج وتشغيل سطر الأوامر
-src/pipeline.py          تنظيف السجلات وحفظ JSONL ومنع التكرار
-src/scraper.py           جلب منتج منفرد حسب handle
-data/processed/          ملف المنتجات الناتج
-logs/                    سجل التشغيل
-docs/screenshots/        لقطات توضيحية مرفقة
-run.ps1                  إعداد البيئة وتشغيل المشروع بأمر واحد
+config/                 Store settings, request timing, and file paths
+src/main.py             Catalog extraction and command-line interface
+src/pipeline.py         Data cleaning, JSONL writing, and deduplication
+src/scraper.py          Fetch a single product by handle
+data/processed/         Cleaned product output
+logs/                   Run logs
+docs/screenshots/       Run and output screenshots
+run.ps1                 One-command Windows setup and launch
 ```
 
-## ملاحظات الاستخدام
+## Usage notes
 
-- يتطلب التشغيل اتصالًا بالإنترنت وإمكانية الوصول إلى `lucyandyak.com`.
-- يحترم السكربت تأخيرًا بين الطلبات ويعيد المحاولة عند `429` وأخطاء الاتصال.
-- صيغة `JSONL` مناسبة للقراءة سطرًا بسطر بواسطة Python وأدوات تحليل البيانات.
-- لا يكتب المشروع ملفات البيانات الناتجة إلى Git؛ فهي مستثناة عبر `.gitignore`.
+- An internet connection and access to `lucyandyak.com` are required.
+- The scraper adds delays between requests and retries after `429` responses and network errors.
+- JSONL is suitable for line-by-line processing with Python and data analysis tools.
+- Generated data files are excluded from Git through `.gitignore`.
 
-## الترخيص
+## License
 
-المشروع مرخّص بموجب [MIT License](LICENSE).
+This project is licensed under the [MIT License](LICENSE).
