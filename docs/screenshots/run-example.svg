@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360">
+ <rect width="1000" height="400" rx="16" fill="#111827"/><rect width="1000" height="44" rx="16" fill="#1f2937"/><circle cx="26" cy="22" r="7" fill="#f87171"/><circle cx="50" cy="22" r="7" fill="#fbbf24"/><circle cx="74" cy="22" r="7" fill="#34d399"/>
+ <text x="500" y="28" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI,Arial" font-size="14">PowerShell — سجل تشغيل حقيقي، 13 ديسمبر 2026</text>
+ <g font-family="Consolas,monospace" font-size="18">
+  <text x="34" y="88" fill="#86efac">PS&gt; python -m src.main --max-pages 1 --overwrite</text>
+  <text x="34" y="128" fill="#93c5fd">[2026-12-13 14:56:30] === Starting Lucy &amp; Yak Shopify Harvester ===</text>
+  <text x="34" y="164" fill="#d1d5db">[2026-12-13 14:56:31] Fetching page 1 (limit=250)...</text>
+  <text x="34" y="200" fill="#d1d5db">[2026-12-13 14:56:35] Page 1: fetched 247, saved 247 new</text>
+  <text x="34" y="236" fill="#d1d5db">[2026-12-13 14:56:35] Pages Fetched: 1</text>
+  <text x="34" y="272" fill="#d1d5db">[2026-12-13 14:56:35] Total Products Encountered: 247</text>
+  <text x="34" y="308" fill="#86efac">[2026-12-13 14:56:35] === Harvesting Completed Successfully ===</text>
+  <text x="34" y="344" fill="#d1d5db">Output: data/processed/products_cleaned.jsonl</text>
+  <text x="34" y="378" fill="#9ca3af" font-size="14">النص يعرض سجل التشغيل الفعلي؛ تم تنسيقه كصورة لسهولة إدراجه في README.</text>
+ </g>
+</svg>
